@@ -1,50 +1,201 @@
+
 import { useEffect, useState } from 'react'
-import { EMPLOYEE_TABLE, type Employee, type EmployeeFormValues } from '@/types/employee'
+import {
+    type Employee,
+    type EmployeeFormValues
+} from '@/types/employee'
 import { notifyTransaction } from '@/utils/notify'
-import { supabaseRest } from '@/utils/supabaseRest'
+import { supabase } from '@/utils/supabase'
 
-const sortByFirstName = (list: Employee[]) => [...list].sort((a, b) => a.f_name.localeCompare(b.f_name))
+interface EmployeeResponse {
+    employee: Employee
+}
 
-export function useEmployees() {
+interface EmployeeListResponse {
+    employees: Employee[]
+}
+
+const sortByFirstName = (list: Employee[]) =>
+    [...list].sort((a, b) => a.f_name.localeCompare(b.f_name))
+
+export function useEmployees(isAdmin: boolean) {
     const [employees, setEmployees] = useState<Employee[]>([])
     const [loading, setLoading] = useState(true)
 
     useEffect(() => {
         let active = true
-        supabaseRest<Employee[]>(`${EMPLOYEE_TABLE}?select=*&order=f_name.asc`).then(({ ok, data }) => {
-            if (!active) return
-            if (ok && Array.isArray(data)) setEmployees(sortByFirstName(data))
-            setLoading(false)
-        })
-        return () => { active = false }
-    }, [])
+
+        const fetchEmployees = async () => {
+            setLoading(true)
+
+            try {
+                let employeeList: Employee[]
+
+                if (isAdmin) {
+                    const { data, error } =
+                        await supabase.functions.invoke<EmployeeListResponse>(
+                            'employee-secure',
+                            {
+                                body: { action: 'list' }
+                            }
+                        )
+
+                    if (error) throw error
+
+                    employeeList = data?.employees ?? []
+                } else {
+                    const { data, error } = await supabase
+                        .from('ems-employees-public')
+                        .select('*')
+                        .order('f_name', { ascending: true })
+
+                    if (error) throw error
+
+                    employeeList = data as Employee[]
+                }
+
+                if (active) {
+                    setEmployees(sortByFirstName(employeeList))
+                }
+            } catch (error) {
+                console.error('Failed to load employees:', error)
+            } finally {
+                if (active) setLoading(false)
+            }
+        }
+
+        fetchEmployees()
+
+        return () => {
+            active = false
+        }
+    }, [isAdmin])
 
     const addEmployee = async (values: EmployeeFormValues) => {
-        const { ok, data } = await supabaseRest<Employee[]>(EMPLOYEE_TABLE, {
-            method: 'POST',
-            headers: { Prefer: 'return=representation' },
-            body: JSON.stringify(values),
-        })
-        const next: Employee = data?.[0] ?? { id: crypto.randomUUID(), ...values }
-        setEmployees((prev) => sortByFirstName([...prev, next]))
-        notifyTransaction(ok, 'Employee added', 'Failed to add employee')
+        if (!isAdmin) return
+
+        try {
+            const { data, error } =
+                await supabase.functions.invoke<EmployeeResponse>(
+                    'employee-secure',
+                    {
+                        body: {
+                            action: 'create',
+                            values
+                        }
+                    }
+                )
+
+            if (error) throw error
+            if (!data?.employee) throw new Error('No employee returned.')
+
+            setEmployees(prev =>
+                sortByFirstName([...prev, data.employee])
+            )
+
+            notifyTransaction(
+                true,
+                'Employee added',
+                'Employee successfully added'
+            )
+        } catch (error) {
+            console.error('Failed to add employee:', error)
+            notifyTransaction(
+                false,
+                'Employee added',
+                'Failed to add employee'
+            )
+            throw error
+        }
     }
 
-    const updateEmployee = async (id: string, values: EmployeeFormValues) => {
-        const { ok } = await supabaseRest<Employee[]>(`${EMPLOYEE_TABLE}?id=eq.${encodeURIComponent(id)}`, {
-            method: 'PATCH',
-            headers: { Prefer: 'return=representation' },
-            body: JSON.stringify(values),
-        })
-        setEmployees((prev) => sortByFirstName(prev.map((emp) => (emp.id === id ? { ...emp, ...values } : emp))))
-        notifyTransaction(ok, 'Employee updated', 'Failed to update employee')
+    const updateEmployee = async (
+        id: string,
+        values: EmployeeFormValues
+    ) => {
+        if (!isAdmin) return
+
+        try {
+            const { data, error } =
+                await supabase.functions.invoke<EmployeeResponse>(
+                    'employee-secure',
+                    {
+                        body: {
+                            action: 'update',
+                            id,
+                            values
+                        }
+                    }
+                )
+
+            if (error) throw error
+            if (!data?.employee) throw new Error('No employee returned.')
+
+            setEmployees(prev =>
+                sortByFirstName(
+                    prev.map(emp =>
+                        emp.id === id ? data.employee : emp
+                    )
+                )
+            )
+
+            notifyTransaction(
+                true,
+                'Employee updated',
+                'Employee successfully updated'
+            )
+        } catch (error) {
+            console.error('Failed to update employee:', error)
+            notifyTransaction(
+                false,
+                'Employee updated',
+                'Failed to update employee'
+            )
+            throw error
+        }
     }
 
     const deleteEmployee = async (id: string) => {
-        const { ok } = await supabaseRest<null>(`${EMPLOYEE_TABLE}?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' })
-        setEmployees((prev) => prev.filter((emp) => emp.id !== id))
-        notifyTransaction(ok, 'Employee deleted', 'Failed to delete employee')
+        if (!isAdmin) return
+
+        try {
+            const { error } = await supabase.functions.invoke(
+                'employee-secure',
+                {
+                    body: {
+                        action: 'delete',
+                        id
+                    }
+                }
+            )
+
+            if (error) throw error
+
+            setEmployees(prev =>
+                prev.filter(emp => emp.id !== id)
+            )
+
+            notifyTransaction(
+                true,
+                'Employee deleted',
+                'Employee successfully deleted'
+            )
+        } catch (error) {
+            console.error('Failed to delete employee:', error)
+            notifyTransaction(
+                false,
+                'Employee deleted',
+                'Failed to delete employee'
+            )
+            throw error
+        }
     }
 
-    return { employees, loading, addEmployee, updateEmployee, deleteEmployee }
+    return {
+        employees,
+        loading,
+        addEmployee,
+        updateEmployee,
+        deleteEmployee
+    }
 }

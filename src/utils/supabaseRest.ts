@@ -4,7 +4,7 @@ const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY as string | und
 export interface SupabaseResult<T> {
     ok: boolean
     data: T | null
-}
+} 
 
 export async function supabaseRest<T>(path: string, init?: RequestInit): Promise<SupabaseResult<T>> {
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return { ok: false, data: null }

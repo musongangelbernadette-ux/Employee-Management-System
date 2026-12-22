@@ -225,3 +225,41 @@ Because this is a Single Page Application (SPA), direct visits or page refreshes
 | --- | --- | --- | --- | --- | --- |
 | **1. 5×5 Matrix, Assets & Threats** | 10 pts | **10** — Complete asset inventory (including any custom columns added), realistic threats/vulnerabilities, accurate `L × I` scores, and proper action thresholds. | **6** — Most assets and threats covered, but some custom columns, scores, or thresholds are incomplete. | **3** — Incomplete matrix, missing assets/custom columns, or incorrect `L × I` scoring. | **0** — Not submitted. |
 | **2. Justification & Defense** | 10 pts | **10** — Clear, well-reasoned explanation of *why* the plan and ratings were chosen; confidently defends prioritization and controls. | **6** — Basic explanation provided, but reasoning for specific scores or priorities is surface-level. | **3** — Minimal explanation or unable to defend Likelihood/Impact ratings. | **0** — Missing or no defense. |
+
+
+## BSCS - 3A
+
+### Members
+
+1. Musong, Angel Bernadette C.
+2. Mabido, Hiade Joy A.
+3. Pangantihon, Joannah Rose
+4. Limos, Angela B.
+5. Cacho, Justin P.
+
+## Test Accounts
+
+### Administrator Account
+
+- Username: musongangelbernadette@gmail.com
+- Role: Administrator
+
+### Regular User Accounts
+
+1. Haide Joy Mabido
+   - Username: haidejoym@gmail.com
+   - Role: Regular User
+
+2. Justin P. Cacho
+   - Username: justincacho681@gmail.com
+   - Role: Regular User
+
+3. Angela B. Limos
+   - Username: angelalimos6@gmail.com
+   - Role: Regular User
+
+4. Joannah Rose Pangantihon
+   - Username: darlingpangantihon@gmail.com
+   - Role: Regular User
+
+Note: For security purposes, passwords are shared separately.

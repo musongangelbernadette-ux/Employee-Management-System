@@ -250,15 +250,11 @@ Because this is a Single Page Application (SPA), direct visits or page refreshes
    - Username: haidejoym@gmail.com
    - Role: Regular User
 
-2. Justin P. Cacho
-   - Username: justincacho681@gmail.com
-   - Role: Regular User
-
-3. Angela B. Limos
+2. Angela B. Limos
    - Username: angelalimos6@gmail.com
    - Role: Regular User
 
-4. Joannah Rose Pangantihon
+3. Joannah Rose Pangantihon
    - Username: darlingpangantihon@gmail.com
    - Role: Regular User
 

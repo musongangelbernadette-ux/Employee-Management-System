@@ -242,20 +242,27 @@ Because this is a Single Page Application (SPA), direct visits or page refreshes
 ### Administrator Account
 
 - Username: musongangelbernadette@gmail.com
+- password: 102504
 - Role: Administrator
 
 ### Regular User Accounts
 
 1. Haide Joy Mabido
    - Username: haidejoym@gmail.com
+   - password: user123
    - Role: Regular User
 
 2. Angela B. Limos
    - Username: angelalimos6@gmail.com
+   - password: user12345
    - Role: Regular User
 
 3. Joannah Rose Pangantihon
    - Username: darlingpangantihon@gmail.com
+   - password: user123456
    - Role: Regular User
 
-Note: For security purposes, passwords are shared separately.
+## Project Links
+
+- [Live Website](https://employee-management-system-pgxu.onrender.com)
+- [GitHub Repository](https://github.com/musongangelbernadette-ux/Employee-Management-System)
